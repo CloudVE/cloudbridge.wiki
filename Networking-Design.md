@@ -75,6 +75,6 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
 
 ### Notes
 
-* Routers will allow for traffic from subnet 1 to go to subnet 2. However, firewall rules will determine whether subnet 2 can receive traffic from Subnet 1.
-* We also have legacy security groups, which complicates all of this.
-* Ideally, we would have a simple consistent way to handle this. E.g. add all egress rules as routes, and all ingress routes as firewall rules or something.
+* Routers can allow for traffic from subnet1 to go to subnet2. However, firewall rules may restrict whether subnet2 can receive traffic from subnet1.
+* We also have security groups, which complicates all of this. Security groups can restrict ingress/egress traffic both on CIDR and port.
+* Ideally, we would have a simple consistent way to handle this. Maybe routes can be defined as either ingress or egress, depending on who is routing to who, at subnet level and the security group can be the second layer of defence, determining which traffic on which port is allowed in/out at individual VM level.
