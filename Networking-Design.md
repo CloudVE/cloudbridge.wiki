@@ -14,7 +14,7 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
    * Tier 1/Subnet 1 - Web Server
      Needs to be externally accessible over the internet. However, in this particular scenario, the web server itself does not need access to the internet.
    * Tier 2/Subnet 2 - Application Server
-     The Application server must only be able to communicate with the database server in Subnet 2, and receive communication from the Web Server in Subnet 1. However, we assume a special case here where the application server needs to access the internet.
+     The Application server must only be able to communicate with the database server in Subnet 3, and receive communication from the Web Server in Subnet 1. However, we assume a special case here where the application server needs to access the internet.
    * Tier 3/Subnet 3 - Database Server
      The database server must only be able to receive incoming traffic from Tier 2, but must not be able to make outgoing traffic outside of its subnet.
 
