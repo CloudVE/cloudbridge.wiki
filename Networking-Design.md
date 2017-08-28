@@ -72,3 +72,9 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
 
     router.add_internet_gateway() # ingress or egress?
     router.add_route(sn_app)
+
+### Notes
+
+* Routers will allow for traffic from subnet 1 to go to subnet 2. However, firewall rules will determine whether subnet 2 can receive traffic from Subnet 1.
+* We also have legacy security groups, which complicates all of this.
+* Ideally, we would have a simple consistent way to handle this. E.g. add all egress rules as routes, and all ingress routes as firewall rules or something.
