@@ -20,7 +20,7 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
 
 ### 1. Allowing internet access from a launched VM
 
-    net = provider.network.create('cloudbridge_net', '10.0.0.0/16')
+    net = provider.network.create('cloudbridge-net', '10.0.0.0/16')
     sn = net.create_subnet('cloudbridge-subnet', '10.0.0.0/28')
     vm1 = provider.compute.instances.create('my-inst', subnet=sn, ...)
 
@@ -30,7 +30,7 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
 
 ### 2. Allowing internet access to a launched VM
 
-    net = provider.network.create('cloudbridge_net', '10.0.0.0/16')
+    net = provider.network.create('cloudbridge-net', '10.0.0.0/16')
     sn = net.create_subnet('cloudbridge-subnet', '10.0.0.0/28')
     vm1 = provider.compute.instances.create('my-inst', subnet=sn, ...)
 
@@ -43,7 +43,7 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
 
 ### 3. Secure access between subnets for n-tier applications
 
-    net = provider.network.create('cloudbridge_net', '10.0.0.0/16')
+    net = provider.network.create('cloudbridge-net', '10.0.0.0/16')
     sn_db = net.create_subnet('cb-subnet-db', '10.0.0.0/24')
     sn_app = net.create_subnet('cb-subnet-app', '10.0.1.0/24')
     sn_web = net.create_subnet('cb-subnet-web', '10.0.2.0/24')
