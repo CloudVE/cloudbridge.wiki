@@ -26,7 +26,11 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
 
     router = provider.network.create_router('cloudbridge-intro')
     router.attach_network(sn.id)
-    router.add_internet_gateway() # is this for ingress or egress?
+    gateway = provider.networking.gateways.get_or_create_internet_gateway()
+    router.attach_gateway(gateway) # is this for ingress or egress?
+
+    # later
+    gateway.delete()
 
 ### 2. Allowing internet access to a launched VM
 
@@ -38,6 +42,8 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
     # Yet, add_floating_ip works.
     router = provider.network.create_router('cloudbridge-intro')
     router.attach_network(sn)
+    gateway = provider.networking.gateways.get_or_create_internet_gateway()
+    router.attach_gateway(gateway) # is this for ingress or egress?
 
     vm1.add_floating_ip('149.165.168.143')
 
