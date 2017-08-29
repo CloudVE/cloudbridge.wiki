@@ -20,11 +20,11 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
 
 ### 1. Allowing internet access from a launched VM
 
-    net = provider.network.create('cloudbridge-net', '10.0.0.0/16')
+    net = provider.networking.networks.create('cloudbridge-net', '10.0.0.0/16')
     sn = net.create_subnet('cloudbridge-subnet', '10.0.0.0/28')
     vm1 = provider.compute.instances.create('my-inst', subnet=sn, ...)
 
-    router = provider.network.create_router('cloudbridge-intro')
+    router = provider.networking.routers.create('cloudbridge-intro')
     router.attach_network(sn.id)
     gateway = provider.networking.gateways.get_or_create_internet_gateway()
     router.attach_gateway(gateway) # is this for ingress or egress?
@@ -34,13 +34,13 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
 
 ### 2. Allowing internet access to a launched VM
 
-    net = provider.network.create('cloudbridge-net', '10.0.0.0/16')
+    net = provider.networking.networks.create('cloudbridge-net', '10.0.0.0/16')
     sn = net.create_subnet('cloudbridge-subnet', '10.0.0.0/28')
     vm1 = provider.compute.instances.create('my-inst', subnet=sn, ...)
 
     # Something is missing here. We don't allow ingress traffic to the subnet
     # Yet, add_floating_ip works.
-    router = provider.network.create_router('cloudbridge-intro')
+    router = provider.networking.routers.create('cloudbridge-intro')
     router.attach_network(sn)
     gateway = provider.networking.gateways.get_or_create_internet_gateway()
     router.attach_gateway(gateway) # is this for ingress or egress?
@@ -58,26 +58,31 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
     vm_app = provider.compute.instances.create('my-app', subnet=sn2, ...)
     vm_web = provider.compute.instances.create('my-web', subnet=sn3, ...)
 
-    # Configure database tier routing
-    router = provider.network.create_router('cb-router-db')
-    router.attach_network(sn_db)
-
-    # should we not differentiate between ingress and egress?
-    router.add_route(sn_app)
-
-    # Configure app tier routing
-    router = provider.network.create_router('cb-router-app')
-    router.attach_network(sn_app)
-
-    router.add_internet_gateway() # ingress or egress?
-    router.add_route(sn_web)
-
     # Configure web tier routing
-    router = provider.network.create_router('cb-router-web')
+    router = provider.networking.routers.create('cb-router-web')
     router.attach_network(sn_web)
+    gateway = provider.networking.gateways.get_or_create_internet_gateway()
+    router.attach_gateway(gateway) # is this for ingress or egress?
 
-    router.add_internet_gateway() # ingress or egress?
-    router.add_route(sn_app)
+    # Configure firewalls (will not be implemented till firewall support becomes widespread in OpenStack)
+    firewall_db = provider.networking.firewalls.create('firewall_sn_db')
+    firewall_db.attach_network(sn_db)
+
+    firewall_app = provider.networking.firewalls.create('firewall_sn_app')
+    firewall_app.attach_network(sn_app)
+
+    firewall_web = provider.networking.firewalls.create('firewall_sn_web')
+    firewall_web.attach_network(sn_web)
+
+    # deny all traffic initially
+    for firewall in [firewall_db, firewall_app, firewall_web]:
+       firewall.add_rule(type=INGRESS_AND_EGRESS, priority=..., protocol=..., port_range..., source=..., action=DENY)
+
+    # explicitly allow subnet to subnet comms
+    firewall_db.add_rule(type=INGRESS, priority=..., protocol=..., port_range..., source=sn_app.CIDR_RANGE, action=ALLOW)
+    firewall_app.add_ingress_rule(type=INGRESS, priority=..., protocol=..., port_range..., source=sn_web.CIDR_RANGE, action=ALLOW)
+    firewall_app.add_ingress_rule(priority=..., protocol=..., port_range..., source=sn_web.CIDR_RANGE, action=ALLOW)
+    
 
 ### Notes
 
