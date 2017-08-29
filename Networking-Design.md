@@ -84,8 +84,22 @@ All cloudbridge deployed VMs must be deployed into a particular subnet. Once a V
     firewall_app.add_ingress_rule(priority=..., protocol=..., port_range..., source=sn_web.CIDR_RANGE, action=ALLOW)
     
 
+### Terminology map
+
+|                   | AWS              | OS                      | GCE                     |   |
+|-------------------|------------------|-------------------------|-------------------------|---|
+| Network           | VPC              | Network                 | VPC                     |   |
+| Subnet            | Subnet           | Subnet                  | Subnet                  |   |
+| NIC               | ENI              | Port                    | Network Interface       |   |
+| Router            | Route Table      | Router                  | Route Table             |   |
+| Firewall          | Network ACL      | FwaaS                   | Firewall rules          |   |
+| External Internet | Internet Gateway | Network marked external | Global internet gateway |   |
+
+
 ### Notes
 
 * Routers can allow for traffic from subnet1 to go to subnet2. However, firewall rules may restrict whether subnet2 can receive traffic from subnet1.
-* We also have security groups, which complicates all of this. Security groups can restrict ingress/egress traffic both on CIDR and port.
-* Ideally, we would have a simple consistent way to handle this. Maybe routes can be defined as either ingress or egress, depending on who is routing to who, at subnet level and the security group can be the second layer of defence, determining which traffic on which port is allowed in/out at individual VM level.
+* We also have security groups, which adds a layer of defence in depth. Security groups can restrict ingress/egress traffic both on CIDR and port at an individual VM level.
+* OpenStack Neutron firewalls not available on NeCTAR and JetStream at present
+* NIC is assigned a floating IP and connects to a particular subnet. We don't model this or the multiple NICS connected to different subnets case at the moment.
+* Subnets within a network have automatic routing between each other by default in above clouds.
